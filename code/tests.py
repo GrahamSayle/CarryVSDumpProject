@@ -104,6 +104,26 @@ def test_build_game_toy_xg_outcomes():
     assert (b["y_xg"], b["y_goals"]) == (0, 0)
 
 
+def test_build_game_toy_possession_context():
+    """Possession covariates: chain of the entering team's events back to the other team's last event."""
+    gid = "2026_2025-10-11_A@B"
+    x_att = {(gid, j): float(j) for j in range(12)}       # fake attacking-frame x = row number
+    with tempfile.TemporaryDirectory() as d:
+        ev_path = _toy_files(d)
+        rows = build_entries.build_game(str(ev_path), str(ev_path).replace("Events", "Shifts"), "2026", 20,
+                                        x_att=x_att)
+    a, b = rows
+    # A's entry (row 4): row 3 is A's shot at 18:30, row 2 is B's -> possession starts at row 3
+    assert (a["poss_time"], a["poss_start_x"], a["n_passes"]) == (10, 3.0, 0)
+    assert (a["start_takeaway"], a["start_recovery"], a["start_faceoff"]) == (0, 0, 0)
+    # B's entry (row 9): row 8 is A's shot -> no earlier event in B's possession
+    assert (b["poss_time"], b["poss_start_x"]) == (0, 9.0)
+    # defending team's shift time uses the OTHER team's shifts: no B skater is on at 18:20 and
+    # A's #9 is off by 18:00, so both are missing (filled with the median in main())
+    assert np.isnan(a["def_shift_time"]) and np.isnan(b["def_shift_time"])
+    assert a["shift_time"] == 30.0                        # the entering team's own value is unchanged
+
+
 def test_game_label_both_name_styles():
     with tempfile.TemporaryDirectory() as d:
         ev_path = _toy_files(d)
