@@ -1,0 +1,38 @@
+/*-- scss:defaults --*/
+$body-bg: #ffffff;
+$body-color: #1a1a1a;
+$link-color: #3b6db3;
+$font-family-sans-serif: Arial, Helvetica, sans-serif;
+$presentation-heading-font: Arial, Helvetica, sans-serif;
+$presentation-heading-color: #1a1a1a;
+$presentation-heading-font-weight: 700;
+$presentation-font-size-root: 40px;
+$presentation-h1-font-size: 2em;
+$presentation-h2-font-size: 1.6em;
+$presentation-h3-font-size: 1.05em;
+
+/*-- scss:rules --*/
+.reveal .slides section { text-align: left; }
+.reveal h1, .reveal h2, .reveal h3 { text-transform: none; letter-spacing: 0; }
+.reveal h2 { margin-bottom: 36px; }
+.reveal h3 { margin: 0 0 12px; }
+.reveal ul { margin-left: 1em; }
+.reveal li { margin-bottom: 12px; line-height: 1.35; }
+.reveal p { line-height: 1.35; }
+.reveal .meta { color: #555555; margin-top: -10px; }
+.reveal .note { font-size: 0.85em; color: #555555; }
+.reveal .slide-number { font-size: 20px; color: #555555; background: transparent; }
+.reveal .big { font-size: 1.06em; }
+
+/* plain tables: rules only */
+.reveal table { width: 100%; border-collapse: collapse; font-size: 1.0em; }
+.reveal table th { font-weight: 700; border-bottom: 3px solid #1a1a1a; text-align: left; }
+.reveal table td { border-bottom: 1px solid #bbbbbb; padding: 14px 12px; }
+.reveal table.sm, .reveal .sm table { font-size: 0.72em; }
+.reveal .sm td { padding: 8px 10px; }
+.reveal .sm li { font-size: 0.75em; margin-bottom: 8px; }
+.reveal .sm p { font-size: 0.8em; }
+
+/* figures */
+.reveal .columns img { max-width: 100%; }
+.reveal img { margin: 0; }

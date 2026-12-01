@@ -1,0 +1,321 @@
+---
+pagetitle: "Carry or dump? Group 10 final presentation"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    width: 1920
+    height: 1080
+    margin: 0.05
+    slide-number: c/t
+    transition: none
+    html-math-method: mathjax
+    pdf-separate-fragments: false
+---
+
+## Carry or dump? Replicating the zone-entry shot gap and testing how much survives adjustment
+
+[STA2112 Final Project · Group 10 · Graham Sayle and Alec Neme]{.meta}
+
+:::: {.columns}
+::: {.column width="58%"}
+### Motivation
+
+- Carry: skate the puck in. Dump: shoot it in and chase it
+- Tulsky et al. (2013), hand-tracked NHL games: carries produce about 2× the shots of dump-ins
+- Yet the forechecking Carolina Hurricanes won the 2026 Cup, with Tulsky as their GM
+
+### Question
+
+- Is the gap caused by the choice, or by when teams get to carry?
+- Target: $\tau = \mathbb{E}\left[\,Y(1) - Y(0) \mid 0.05 < e(X) < 0.95\,\right]$ among recorded entries
+:::
+::: {.column width="42%"}
+![](figs/rink.svg){fig-alt="Hockey rink: a carry is a solid arrow across the blue line, a dump a dashed arrow into the corner; shots are counted for 20 s after the entry" width="100%"}
+:::
+::::
+
+::: {.notes}
+[Graham, about 1 minute] We're Group 10, Graham and Alec. When a team brings the puck into the offensive zone, it either carries it in with control or dumps it in and chases it. The best-known number on this is from Tulsky and colleagues in 2013: in hand-tracked NHL games, carried entries produced about twice the shots of dump-ins. That's their result, not ours. Yet forechecking, dump-and-chase teams keep winning, including last season's champion Carolina, whose GM is now Tulsky himself. So our question: is that gap caused by the choice to carry, or by the situations in which players get to carry? Our target, tau, is the average difference in shot attempts in the 20 seconds after the entry, carried minus dumped. Two qualifiers: it's among recorded entries, meaning completed ones, and only where both choices were realistic, a carry probability between 0.05 and 0.95.
+:::
+
+## Data and methods
+
+:::: {.columns}
+::: {.column width="50%"}
+### Data
+
+- Big Data Cup 2025–26 (Stathletes): 13 games, unnamed league
+- 1,748 entries: 948 carries ($D=1$), 800 dumps ($D=0$)
+- $Y$: shot attempts in the next 20 s, stopping at the next entry or faceoff
+- $X$, all before the entry: manpower, score, period, time, home, lane, time since faceoff, shift time, team
+:::
+::: {.column width="50%"}
+### Three estimates of $\tau$
+
+- Raw difference: $\bar Y_{D=1} - \bar Y_{D=0}$, the replication
+- Interacted regression (Lin 2013): $$Y = \alpha + \tau D + \beta^\top \tilde X + \gamma^\top D\tilde X + \varepsilon$$ with $\tilde X = X - \bar X$, so $\tau$ is the ATE
+- Double ML: boosted trees, AIPW score (next slide)
+:::
+::::
+
+**Kept from Tulsky:** shots after carries vs dumps. **Changed:** fixed 20 s window, adjustment for game situation, game-level uncertainty, a different league.
+
+::: {.notes}
+[Graham, about 1.25 minutes] We use Stathletes' Big Data Cup data: 13 games from an unnamed league, 1,748 carried or dumped entries. The outcome Y is the entering team's shot attempts in the next 20 seconds, and the count stops at the next entry or faceoff so no shot is credited twice. Every covariate is measured at or before the entry, so we never adjust for something the choice caused. We estimate tau three ways. First the raw difference, which is the replication. Second, Lin's interacted regression: because X is centred, the coefficient on carry is the average effect even if the effect varies by situation. Third, double machine learning, on the next slide. If the raw gap were mostly situation, the second and third would come in lower.
+:::
+
+## Double ML
+
+$$
+\hat\tau = \frac{1}{n}\sum_{i=1}^{n}\left[\hat g(1, X_i) - \hat g(0, X_i) + \frac{D_i\,\big(Y_i - \hat g(1, X_i)\big)}{\hat e(X_i)} - \frac{(1 - D_i)\,\big(Y_i - \hat g(0, X_i)\big)}{1 - \hat e(X_i)}\right]
+$$
+
+:::: {.columns}
+::: {.column width="50%"}
+### Two models, boosted trees
+
+- $\hat e(X) = \hat P(D = 1 \mid X)$: how likely a carry is
+- $\hat g(d, X) = \hat{\mathbb{E}}[Y \mid D = d, X]$: expected shots after a carry ($d=1$) or dump ($d=0$)
+- Doubly robust: consistent if either model is right
+:::
+::: {.column width="50%"}
+### Fit honestly
+
+- Cross-fitted on whole games: 5 folds, 10 splits
+- Same 1,724 trimmed entries as the regression
+- Tuned once on prediction loss, never on $\hat\tau$
+- Checks the regression isn't missing non-linear effects
+:::
+::::
+
+::: {.notes}
+[Graham, about 1 minute] The third estimate is double machine learning. It fits two models with boosted trees: e-hat, the probability of carrying given the situation, and g-hat, the expected shots after a carry or a dump in that situation. The formula combines them: the first part is the difference in predicted shots, and the second part corrects it using each entry's actual outcome weighted by how surprising its choice was. That makes it doubly robust: it's right if either model is right. Each model is trained on some games and predicts entries in the other games, so no entry is predicted by a model that saw it, and the trees are tuned only on how well they predict, never on the gap. The point is to check that the linear regression isn't missing non-linear effects of the situation.
+:::
+
+## Making the comparison fair
+
+:::: {.columns}
+::: {.column width="52%"}
+- **Key assumption:** $Y(0), Y(1) \perp D \mid X$: nothing hidden drives both the choice and the shots
+- **Overlap:** keep entries with $0.05 < e(X) < 0.95$, where $e(X) = P(D = 1 \mid X)$
+- **Games kept apart:** folds are whole games; trees tuned on prediction loss, never on $\tau$
+- **95% CIs:** 1,000 resamples of whole games, refitting everything
+- **Placebo:** the same estimate on shots in the 20 s *before* the entry
+:::
+::: {.column width="48%"}
+![](figs/fig_overlap.png){fig-alt="Histogram of predicted carry probabilities for carried and dumped entries; they overlap between about 0.2 and 0.9, and 24 overtime carries above 0.95 are trimmed" width="100%"}
+:::
+::::
+
+::: {.notes}
+[Graham, about 1.25 minutes] For the adjusted estimates to mean the effect of carrying, we need one key assumption: once we account for the situation X, nothing hidden drives both the choice and the shots. We also need overlap. The histogram is the predicted probability of carrying from the situation alone: carries and dumps overlap almost everywhere. The only exception is 24 overtime carries, since nobody dumped in the overtimes we observe, so we trim them. Entries in a game aren't independent, so every fold is a whole game, and our intervals come from resampling whole games 1,000 times and refitting everything. Finally, a placebo: the same estimate on shots before the entry should be about zero if carries and dumps are compared fairly.
+:::
+
+## Result: the gap survives adjustment
+
+:::: {.columns}
+::: {.column width="64%"}
+![](figs/fig_main.png){fig-alt="Carried minus dumped shot attempts per entry with 95% game-bootstrap intervals: raw all entries 0.36, raw trimmed 0.37, interacted regression 0.37, double ML 0.35, double ML with possession context 0.35" width="100%"}
+:::
+::: {.column width="36%"}
+- 0.61 vs 0.25 shots per entry: 2.4×, close to Tulsky's 2×
+- Carries lead in all 13 games
+- Placebo: 0.00 [−0.09, 0.09]
+- But situation barely predicts the choice (AUC 0.60)
+:::
+::::
+
+[Grey: unadjusted. Blue: adjusted for game situation. Intervals: 95%, 1,000 whole-game resamples.]{.note}
+
+::: {.notes}
+[Alec, about 1.75 minutes] Here's the main result. Each row is the carried-minus-dumped gap in shot attempts with a 95% interval from resampling whole games. The grey rows are the replication: carries average 0.61 shot attempts in the next 20 seconds and dumps 0.25, 2.4 times as many, close to Tulsky's two to one, and carries lead in every one of our 13 games. The blue rows adjust for situation: the regression gives 0.37 and double ML 0.35, and adding possession context gives 0.35 again. The placebo is zero. But read this carefully: adjustment barely moves the estimate partly because situation barely predicts who carries; the carry model's AUC is only 0.60. So the next question is how strong something we didn't measure would have to be.
+:::
+
+## What would it take to erase the gap?
+
+:::: {.columns}
+::: {.column width="50%"}
+### A hidden confounder
+
+Needs strength 0.21; lane is only 0.05
+
+![](figs/fig_sens.png){fig-alt="Sensitivity contour: the gap is erased only beyond a curve through strength 0.21 on both axes; lane, the strongest measured covariate, sits near the origin" width="100%"}
+:::
+::: {.column width="50%"}
+### Failed carries (never logged)
+
+Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
+
+![](figs/fig_fail.png){fig-alt="Extra shots per carry attempt against the share of carry attempts that succeed: it crosses zero at 43%, far left of the estimated 86 to 97% range" width="100%"}
+:::
+::::
+
+::: {.notes}
+[Alec, about 1.75 minutes] Two threats remain, and we can size both. Left, a hidden confounder, like how the defence is set up or how skilled the carrier is. Using the omitted-variable-bias bounds of Chernozhukov and colleagues, the gap only reaches zero if a hidden factor has strength 0.21 with both shots and the carry choice, the cross. Lane, our strongest measured covariate, is down near zero. The honest caveat: everything we measured is weak, so this is only mild reassurance. Right, selection. Tulsky's hand tracking logged failed carries; event data doesn't. A carry stripped at the blue line never becomes an entry, which flatters carrying. If a failed carry gives no shots, the gap per attempt is s times mu one minus mu zero, so carrying stops paying off only when fewer than 43% of attempts succeed. Counting defensive takeaways just before the blue line, we estimate 86 to 97% succeed.
+:::
+
+## Robustness checks
+
+| Check | Gap [95% CI] | Takeaway |
+|:------|:-------------|:---------|
+| 10 s / 30 s window | 0.34 / 0.35 | Same gap (the ratio isn't stable) |
+| Add possession context | 0.35 [0.27, 0.42] | Unchanged |
+| Drop one game at a time | 0.35 to 0.39 | No single game drives it |
+| Own-team placebo, 20 s before | −0.03 [−0.07, 0.01] | No extra shooting before carries |
+
+: {tbl-colwidths="[38,28,34]"}
+
+
+::: {.notes}
+[Alec, about 30 seconds] Quickly, the other checks. Changing the window to 10 or 30 seconds leaves the gap at 0.34 to 0.35, though the ratio swings a lot, which is why we report the difference. Possession context doesn't move it, dropping any one game leaves it between 0.35 and 0.39, and the carrying team wasn't shooting more beforehand.
+:::
+
+## Shot quality: expected goals
+
+:::: {.columns}
+::: {.column width="45%"}
+### The xG model
+
+- Boosted trees trained on 454,147 NHL shots (MoneyPuck, 2021–25)
+- Distance, angle, shot type, rebound, manpower, score, time
+- NHL test AUC 0.77 (MoneyPuck's own: 0.78)
+- Our shots: AUC 0.80; 70 goals vs 78.9 expected
+- New outcome: $Y^{\text{xG}}$ = summed xG in the next 20 s
+:::
+::: {.column width="55%"}
+### Carried − dumped
+
+| Estimate | xG per entry [95% CI] |
+|:--|:--|
+| Raw | 0.022 [0.014, 0.029] |
+| Interacted regression | 0.019 [0.011, 0.027] |
+| Double ML | 0.019 [0.011, 0.027] |
+| xG per shot | 0.007 [−0.015, 0.029] |
+
+: {tbl-colwidths="[50,50]"}
+
+**More shots, not better shots:** about 2 extra goals per 100 entries. Less robust: a hidden factor of strength 0.13 would erase it.
+:::
+::::
+
+::: {.notes}
+[Alec, about 1.25 minutes] More shots only matter if they're decent chances, so we built an expected-goals model. We trained boosted trees on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On held-out NHL shots its AUC is 0.77, close to MoneyPuck's own model, and on our shots it's 0.80, with 70 goals against 79 expected, so no detectable miscalibration with 13 games. Then we replaced the outcome with the summed expected goals in the 20 seconds after the entry. Carries bring about 0.019 more expected goals per entry under every estimator, roughly two goals per hundred entries. But expected goals per shot are the same after carries and dumps, so the advantage is more shots, not better shots. One caution: this gap is less robust, a hidden factor of strength 0.13 would erase it, compared with 0.21 for shot attempts.
+:::
+
+## Conclusion
+
+[Among recorded entries, a carry brings about **0.35 more shot attempts** in the next 20 s than a dump (about 2 more expected goals per 100 entries). Nothing in the event data explains it away.]{.big}
+
+### Limitations
+
+- The defence at the blue line is unmeasured, and a set defence could plausibly reach the 0.21 needed
+- Only completed entries are logged; our failed-carry estimate misses forced dumps and offsides
+- 13 games from one unnamed league; shots and xG, not goals or wins
+
+### Next step
+
+- Tracking data to measure the defence at the moment of entry
+
+::: {.notes}
+[Graham, about 1.25 minutes] So, as directly as the evidence allows: the carry advantage replicates, about 0.35 more shot attempts per entry, roughly two more expected goals per hundred entries, and nothing event data records explains it away. What we can't say is that the choice itself causes it. The main limitation is the defence at the blue line, which event data can't see; our covariates barely predict who carries, and a set defence could plausibly be as strong as the 0.21 needed. Second, we only see completed entries, and our failed-carry estimate is reassuring but incomplete. And it's 13 games from one league, measured in shots, not goals or wins, so it isn't a rule to always carry. Tracking data could measure the defence directly, and that's the natural next step. Thanks, happy to take questions.
+:::
+
+## Backup: sensitivity benchmarks {.sm}
+
+| Covariate group (dropped as a benchmark) | With shots ($C_Y^2$) | With the choice ($C_D^2$) | Lower bound at 3× |
+|:--|:--|:--|:--|
+| Lane (distance from centre) | 0.003 | 0.049 | 0.30 |
+| Manpower | 0.000 | 0.007 | 0.35 |
+| Time since faceoff | 0.000 | 0.020 | 0.35 |
+| Shift time | 0.000 | 0.000 | 0.35 |
+| Score difference | 0.000 | 0.000 | 0.35 |
+| Possession context (extended set) | 0.000 | 0.028 | 0.35 |
+| Defending team's shift time (extended set) | 0.000 | 0.004 | 0.35 |
+
+- Robustness value $RV = 0.21$ ($\rho = 1$): the equal strength $C_Y^2 = C_D^2$ that pulls the lower bound to 0; $RV_a = 0.18$ with sampling error (iid SE). Chernozhukov, Cinelli, Newey, Sharma and Syrgkanis (2022)
+- $C_Y^2$ is a partial $R^2$ with shots; $C_D^2$ measures how much the factor would shift the inverse-probability weights
+- Every observed covariate is weak, so "stronger than anything we measured" is only mild reassurance
+
+::: {.notes}
+Backup for questions on the sensitivity analysis. For expected goals the robustness value is 0.13 (0.10 with sampling error).
+:::
+
+## Backup: failed carries {.sm}
+
+| Proxy | Defending team gains the puck… | Events | Implied success | Shots for / against after |
+|:--|:--|:--|:--|:--|
+| Narrow | a takeaway 10–25 ft before the attacking blue line | 30 | 97% [96, 98] | 0.33 / 0.43 |
+| Broad | a takeaway or recovery there, right after a non-dump attacking event | 150 | 86% [85, 88] | 0.17 / 0.26 |
+
+- Gap per attempted carry: $\Delta(s) = s\,\mu_1 + (1 - s)\,f - \mu_0$, with $s$ the success rate and $f$ the shots after a failed carry
+- With $f = 0$: $\Delta(s^*) = 0$ at $s^* = \mu_0/\mu_1 = 0.43$ [0.33, 0.53] (double ML; raw 0.41)
+- At the proxy rates $\Delta = 0.27$ (broad) to $0.33$ (narrow) with $f = 0$; 0.29 to 0.34 with the observed $f$. In xG, $s^* = 0.40$ [0.24, 0.63]
+- Limits: misses carries that become forced dumps or offsides; the broad proxy includes failed passes; shots against after a turnover aren't in $Y$; failed dumps (icing) aren't modelled
+
+::: {.notes}
+Backup for questions on failed carries. Attacking direction comes from each team's recorded entries in each period; blue lines are at ±25 ft. Tulsky et al. (2013) tracked failed carries by hand; event data cannot.
+:::
+
+## Backup: outcome window {.sm}
+
+| Window | Carried / dumped | Ratio | Double ML gap | Placebo | Break-even $s^*$ | $RV$ |
+|:--|:--|:--|:--|:--|:--|:--|
+| 10 s | 0.47 / 0.12 | 3.9 [3.4, 4.7] | 0.34 [0.30, 0.40] | −0.03 [−0.08, 0.02] | 0.27 [0.19, 0.33] | 0.27 |
+| 20 s (main) | 0.61 / 0.25 | 2.4 [2.1, 2.9] | 0.35 [0.28, 0.43] | 0.00 [−0.09, 0.09] | 0.43 [0.33, 0.53] | 0.21 |
+| 30 s | 0.66 / 0.29 | 2.3 [1.9, 2.7] | 0.35 [0.26, 0.44] | −0.01 [−0.09, 0.07] | 0.47 [0.36, 0.59] | 0.19 |
+
+- The whole advantage appears in the first 10 s; after that, carries and dumps add shots at about the same rate
+- The ratio and $s^*$ depend on $\mu_0/\mu_1$, so they move with the window; we report the difference
+- Raw gaps 0.35, 0.36, 0.37; regression 0.36, 0.37, 0.37
+
+::: {.notes}
+Backup for questions on the outcome window. All three windows use the same pipeline and 1,000 game resamples (code/windows_table.py).
+:::
+
+## Backup: covariate balance {.sm}
+
+| Covariate | SMD before | SMD after weighting (trimmed) |
+|:--|:--|:--|
+| Lane (distance from centre) | −0.33 | 0.06 |
+| Even strength | −0.26 | 0.01 |
+| Entering skaters' shift time | 0.21 | −0.02 |
+| Skater difference | 0.19 | 0.01 |
+| Time since faceoff | 0.07 | −0.02 |
+| Score difference | 0.06 | −0.03 |
+| Home | −0.06 | 0.15 |
+| Time elapsed in period | −0.02 | −0.02 |
+
+[Standardized mean differences, carried minus dumped, with weights $1/\hat e(X)$ and $1/(1 - \hat e(X))$. Every covariate ends under 0.06 except home (0.15); the regression adjusts for home directly.]{.note}
+
+::: {.notes}
+Backup for questions on balance. Possession context, unweighted: defending shift time 0.31, faceoff start −0.31, passes 0.26, possession time 0.20, start position −0.17.
+:::
+
+## Backup: is it a dump-and-change artefact? {.sm}
+
+| Subset | Entries | Raw gap | Regression [95% CI] |
+|:--|:--|:--|:--|
+| All entries | 1,748 | 0.36 | 0.37 [0.31, 0.43] |
+| No line change right after the entry | 1,183 | 0.34 | 0.36 [0.25, 0.45] |
+| Line change right after the entry | 565 | 0.40 | 0.39 [0.31, 0.46] |
+| Fresh legs (shift under 26.3 s, before the entry) | 874 | 0.32 | 0.31 [0.23, 0.41] |
+| Tired legs (shift 26.3 s or more) | 874 | 0.42 | 0.39 [0.30, 0.48] |
+
+- A change = 2+ of the entering team's skaters end their shift within 6 s after the entry: 35% of dumps, 30% of carries
+- The change flag comes after the choice, so it's only a check; the fresh-legs split uses shift time measured before it
+- Exploratory: 300 game resamples
+
+::: {.notes}
+Backup for "aren't dumps just line changes?" Dumps followed by a change average 0.21 shots, other dumps 0.28; carries 0.61 vs 0.62.
+:::
+
+## References, data and code {.sm}
+
+- Tulsky, E., Detweiler, G., Spencer, R. and Sznajder, C. (2013). Using zone entry data to separate offensive, neutral, and defensive zone performance. MIT Sloan Sports Analytics Conference.
+- Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: reexamining Freedman's critique. *Annals of Applied Statistics* 7(1).
+- Chernozhukov, V. et al. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal* 21(1).
+- Chernozhukov, V., Cinelli, C., Newey, W., Sharma, A. and Syrgkanis, V. (2022). Long story short: omitted variable bias in causal machine learning. arXiv:2112.13398.
+- Bach, P. et al. (2022). DoubleML: an object-oriented implementation of double machine learning in Python. *JMLR* 23(53).
+- Ke, G. et al. (2017). LightGBM: a highly efficient gradient boosting decision tree. NeurIPS.
+- Data: Stathletes Big Data Cup 2025, 2026 (github.com/bigdatacup); MoneyPuck.com NHL shots, 2021–22 to 2025–26.
+- Code: github.com/GrahamSayle/CarryVSDumpProject. AI assistance (Claude) for code, checks and drafting is disclosed in the report.

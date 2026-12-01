@@ -1,0 +1,27 @@
+<svg aria-label="Hockey rink diagram. The team attacks to the right. A carry is a solid arrow where a skater takes the puck across the blue line into the offensive zone. A dump is a dashed arrow where the puck is shot over the blue line into the corner. Shots are counted in the offensive zone for 20 seconds after the entry." viewBox="0 0 200 112" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<path d="M125 14 H173 A26 26 0 0 1 199 40 V73 A26 26 0 0 1 173 99 H125 Z" fill="#eeeeee"/>
+<rect x="1" y="14" width="198" height="85" rx="26" ry="26" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>
+<line x1="11" y1="17" x2="11" y2="96" stroke="#c0504d" stroke-width="0.6"/>
+<line x1="189" y1="17" x2="189" y2="96" stroke="#c0504d" stroke-width="0.6"/>
+<line x1="100" y1="14" x2="100" y2="99" stroke="#c0504d" stroke-width="1.2"/>
+<line x1="75" y1="14" x2="75" y2="99" stroke="#3b6db3" stroke-width="2"/>
+<line x1="125" y1="14" x2="125" y2="99" stroke="#3b6db3" stroke-width="2"/>
+<circle cx="100" cy="56.5" r="15" fill="none" stroke="#3b6db3" stroke-width="0.6"/>
+<circle cx="31" cy="36.5" r="15" fill="none" stroke="#c0504d" stroke-width="0.6"/>
+<circle cx="31" cy="76.5" r="15" fill="none" stroke="#c0504d" stroke-width="0.6"/>
+<circle cx="169" cy="36.5" r="15" fill="none" stroke="#c0504d" stroke-width="0.6"/>
+<circle cx="169" cy="76.5" r="15" fill="none" stroke="#c0504d" stroke-width="0.6"/>
+<rect x="189" y="53.5" width="4" height="6" fill="none" stroke="#1a1a1a" stroke-width="0.8"/>
+<rect x="7" y="53.5" width="4" height="6" fill="none" stroke="#1a1a1a" stroke-width="0.8"/>
+<path d="M84 40 Q115 36 150 46" fill="none" stroke="#1a1a1a" stroke-width="1.8"/>
+<polygon points="150,46 143.5,46.5 145.5,41.3" fill="#1a1a1a"/>
+<circle cx="84" cy="40" r="2.2" fill="#1a1a1a"/>
+<text x="128" y="33" font-size="7" font-weight="700" fill="#1a1a1a">Carry</text>
+<path d="M84 74 Q140 70 186 90" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-dasharray="3 2.2"/>
+<polygon points="186,90 179.3,88.9 182.4,84.6" fill="#1a1a1a"/>
+<circle cx="84" cy="74" r="2.2" fill="#1a1a1a"/>
+<text x="128" y="86" font-size="7" font-weight="700" fill="#1a1a1a">Dump</text>
+<text x="125" y="9" font-size="6" text-anchor="middle" fill="#3b6db3">Blue line: zone entry</text>
+<text x="162" y="108.5" font-size="6" text-anchor="middle" fill="#555555">Count shots for 20 s</text>
+<text x="100" y="108.5" font-size="6" text-anchor="middle" fill="#555555">Attacking →</text>
+</svg>
