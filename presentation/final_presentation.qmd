@@ -128,7 +128,7 @@ $$
 [Grey: unadjusted. Blue: adjusted for game situation. Intervals: 95%, 1,000 whole-game resamples.]{.note}
 
 ::: {.notes}
-[Alec, about 1.75 minutes] Here's the main result. Each row is the carried-minus-dumped gap in shot attempts with a 95% interval from resampling whole games. The grey rows are the replication: carries average 0.61 shot attempts in the next 20 seconds and dumps 0.25, 2.4 times as many, close to Tulsky's two to one, and carries lead in every one of our 13 games. The blue rows adjust for situation: the regression gives 0.37 and double ML 0.35, and adding possession context gives 0.35 again. The placebo is zero. But read this carefully: adjustment barely moves the estimate partly because situation barely predicts who carries; the carry model's AUC is only 0.60. So the next question is how strong something we didn't measure would have to be.
+[Alec, about 1.75 minutes] Here's the main result. Each row is the carried-minus-dumped gap in shot attempts with a 95% interval from resampling whole games. The grey rows are the replication: carries average 0.61 shot attempts in the next 20 seconds and dumps 0.25, 2.4 times as many, close to Tulsky's two to one, and carries lead in every one of our 13 games. The blue rows adjust for situation: the regression gives 0.37 and double ML 0.35. The last row adds covariates we'll come back to. The placebo is zero. But read this carefully: adjustment barely moves the estimate partly because situation barely predicts who carries; the carry model's AUC is only 0.60. So the next question is how strong something we didn't measure would have to be.
 :::
 
 ## What would it take to erase the gap?
@@ -151,30 +151,14 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 ::::
 
 ::: {.notes}
-[Alec, about 1.75 minutes] Two threats remain, and we can size both. Left, a hidden confounder, like how the defence is set up or how skilled the carrier is. Using the omitted-variable-bias bounds of Chernozhukov and colleagues, the gap only reaches zero if a hidden factor has strength 0.21 with both shots and the carry choice, the cross. Lane, our strongest measured covariate, is down near zero. The honest caveat: everything we measured is weak, so this is only mild reassurance. Right, selection. Tulsky's hand tracking logged failed carries; event data doesn't. A carry stripped at the blue line never becomes an entry, which flatters carrying. If a failed carry gives no shots, the gap per attempt is s times mu one minus mu zero, so carrying stops paying off only when fewer than 43% of attempts succeed. Counting defensive takeaways just before the blue line, we estimate 86 to 97% succeed.
+[Graham, about 1.75 minutes] Two threats remain, and we can size both. Left, a hidden confounder, like how the defence is set up or how skilled the carrier is. Using the omitted-variable-bias bounds of Chernozhukov and colleagues, the gap only reaches zero if a hidden factor has strength 0.21 with both shots and the carry choice, the cross. Lane, our strongest measured covariate, is down near zero. The honest caveat: everything we measured is weak, so this is only mild reassurance. Right, selection. Tulsky's hand tracking logged failed carries; event data doesn't. A carry stripped at the blue line never becomes an entry, which flatters carrying. If a failed carry gives no shots, the gap per attempt is s times mu one minus mu zero, so carrying stops paying off only when fewer than 43% of attempts succeed. Counting defensive takeaways just before the blue line, we estimate 86 to 97% succeed. Alec will show what we did next: measuring more of the situation, and checking whether the extra shots matter.
 :::
 
-## Robustness checks
-
-| Check | Gap [95% CI] | Takeaway |
-|:------|:-------------|:---------|
-| 10 s / 30 s window | 0.34 / 0.35 | Same gap (the ratio isn't stable) |
-| Add possession context | 0.35 [0.27, 0.42] | Unchanged |
-| Drop one game at a time | 0.35 to 0.39 | No single game drives it |
-| Own-team placebo, 20 s before | −0.03 [−0.07, 0.01] | No extra shooting before carries |
-
-: {tbl-colwidths="[38,28,34]"}
-
-
-::: {.notes}
-[Alec, about 30 seconds] Quickly, the other checks. Changing the window to 10 or 30 seconds leaves the gap at 0.34 to 0.35, though the ratio swings a lot, which is why we report the difference. Possession context doesn't move it, dropping any one game leaves it between 0.35 and 0.39, and the carrying team wasn't shooting more beforehand.
-:::
-
-## Shot quality: expected goals
+## What we added: a new outcome and more covariates
 
 :::: {.columns}
-::: {.column width="45%"}
-### The xG model
+::: {.column width="50%"}
+### Do the extra shots matter? An xG model
 
 - Boosted trees trained on 454,147 NHL shots (MoneyPuck, 2021–25)
 - Distance, angle, shot type, rebound, manpower, score, time
@@ -182,24 +166,48 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 - Our shots: AUC 0.80; 70 goals vs 78.9 expected
 - New outcome: $Y^{\text{xG}}$ = summed xG in the next 20 s
 :::
-::: {.column width="55%"}
-### Carried − dumped
+::: {.column width="50%"}
+### Can we measure more? Possession context
 
-| Estimate | xG per entry [95% CI] |
-|:--|:--|
-| Raw | 0.022 [0.014, 0.029] |
-| Interacted regression | 0.019 [0.011, 0.027] |
-| Double ML | 0.019 [0.011, 0.027] |
-| xG per shot | 0.007 [−0.015, 0.029] |
-
-: {tbl-colwidths="[50,50]"}
-
-**More shots, not better shots:** about 2 extra goals per 100 entries. Less robust: a hidden factor of strength 0.13 would erase it.
+- Rebuilt each possession from the event log
+- 7 covariates: possession length, start location, how it started (takeaway, recovery, faceoff), passes before the entry, defenders' shift time
+- All measured before the decision; the dump event itself is never used
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] More shots only matter if they're decent chances, so we built an expected-goals model. We trained boosted trees on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On held-out NHL shots its AUC is 0.77, close to MoneyPuck's own model, and on our shots it's 0.80, with 70 goals against 79 expected, so no detectable miscalibration with 13 games. Then we replaced the outcome with the summed expected goals in the 20 seconds after the entry. Carries bring about 0.019 more expected goals per entry under every estimator, roughly two goals per hundred entries. But expected goals per shot are the same after carries and dumps, so the advantage is more shots, not better shots. One caution: this gap is less robust, a hidden factor of strength 0.13 would erase it, compared with 0.21 for shot attempts.
+[Alec, about 1.25 minutes] Graham showed what it would take to erase the gap. We followed up in two ways. On the right: can we measure more of what drives the choice? We rebuilt each possession from the event log and added seven covariates: how long the possession had lasted, where and how it started, how many passes came before the entry, and how long the defenders had been on the ice. Everything is measured before the decision, and the dump event itself is part of the choice, so no feature uses it. On the left: do the extra shots matter? Shot attempts treat a point shot like a tap-in, so we built an expected-goals model. Boosted trees trained on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On held-out NHL shots its AUC is 0.77, close to MoneyPuck's own 0.78, and on our shots it's 0.80, with 70 goals against 79 expected. Then the new outcome is the summed expected goals in the 20 seconds after the entry.
+:::
+
+## Results: the gap holds; more shots, not better ones {.sm}
+
+| Carried − dumped | Shots | Shots + possession | xG | xG + possession |
+|:--|:--|:--|:--|:--|
+| Raw (trimmed) | 0.37 | 0.37 | 0.021 | 0.021 |
+| Interacted regression | 0.37 [0.30, 0.43] | 0.36 [0.29, 0.42] | 0.019 [0.011, 0.027] | 0.019 [0.011, 0.026] |
+| Double ML | 0.35 [0.28, 0.43] | 0.35 [0.27, 0.42] | 0.019 [0.011, 0.027] | 0.019 [0.010, 0.026] |
+| Carry model AUC | 0.60 | 0.63 | 0.60 | 0.63 |
+| Robustness value | 0.21 | 0.21 | 0.13 | 0.13 |
+
+: {tbl-colwidths="[24,19,19,19,19]"}
+
+[Same 1,724 trimmed entries; 95% CIs from 1,000 whole-game resamples.]{.note}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Possession context:** predicts the choice a little better, moves nothing
+
+**xG:** about 2 extra goals per 100 entries; less robust (0.13 vs 0.21)
+:::
+::: {.column width="50%"}
+**More shots, not better shots** (carried ÷ dumped):
+
+$$\underbrace{2.97}_{\text{xG}} = \underbrace{2.68}_{\text{unblocked shots}} \times \underbrace{1.11}_{\text{xG per shot}}$$
+:::
+::::
+
+::: {.notes}
+[Alec, about 1.75 minutes] Here's everything in one table: columns are the two outcomes, each without and with the possession covariates; rows are the estimators. Reading across: the gap doesn't move. The possession covariates do predict the choice a little better, the AUC goes from 0.60 to 0.63, but they're unrelated to the shots that follow, so the estimate and the robustness value stay put. That's reassuring, but it doesn't measure the defence at the blue line, which is still the main gap in our data. For expected goals, carries bring about 0.019 more per entry under every estimator and covariate set, roughly two goals per hundred entries. It's less robust than shot attempts: a hidden factor of strength 0.13 would erase it, against 0.21. Where does it come from? The xG ratio, 2.97, is the ratio of unblocked shots, 2.68, times the ratio of xG per shot, 1.11, so about 90 percent, on the log scale, is volume. Carries win by producing more shots, not better ones. One caveat: the per-shot comparison has a wide interval and only includes entries that produced a shot, so it's no evidence of better shots rather than proof that they're equal.
 :::
 
 ## Conclusion
@@ -218,6 +226,42 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 
 ::: {.notes}
 [Graham, about 1.25 minutes] So, as directly as the evidence allows: the carry advantage replicates, about 0.35 more shot attempts per entry, roughly two more expected goals per hundred entries, and nothing event data records explains it away. What we can't say is that the choice itself causes it. The main limitation is the defence at the blue line, which event data can't see; our covariates barely predict who carries, and a set defence could plausibly be as strong as the 0.21 needed. Second, we only see completed entries, and our failed-carry estimate is reassuring but incomplete. And it's 13 games from one league, measured in shots, not goals or wins, so it isn't a rule to always carry. Tracking data could measure the defence directly, and that's the natural next step. Thanks, happy to take questions.
+:::
+
+## Backup: other checks {.sm}
+
+| Check | Gap [95% CI] | Takeaway |
+|:--|:--|:--|
+| 10 s / 20 s / 30 s window | 0.34 / 0.35 / 0.35 | Gap stable; the ratio (3.9 / 2.4 / 2.3) is not (see outcome-window backup) |
+| Drop one game at a time (regression) | 0.35 to 0.39 | No single game drives it |
+| Own-team placebo, 20 s before | −0.03 [−0.07, 0.01] | No extra shooting before carries |
+| Either-team placebo, 20 s before | 0.00 [−0.09, 0.09] | Carries and dumps start from similar play |
+
+: {tbl-colwidths="[34,24,42]"}
+
+::: {.notes}
+Backup for questions on robustness. The window and placebo rows use double ML or the regression as labelled; all intervals are 1,000 whole-game resamples.
+:::
+
+## Backup: expected-goals details {.sm}
+
+| Check | Value |
+|:--|:--|
+| Calibration on our shots, observed / expected goals | 0.89 [0.75, 1.05] |
+| xG per unblocked shot, carried − dumped (raw) | 0.007 [−0.015, 0.029] |
+| Double ML with a logistic xG model instead | 0.019 |
+| Double ML with actual goals (33 goals in windows) | 0.023 |
+| Raw gap, all 1,748 entries | 0.022 [0.014, 0.029] |
+
+: {tbl-colwidths="[62,38]"}
+
+- Volume vs quality: $\ln 2.68 / \ln 2.97 \approx 0.90$ of the xG ratio comes from shot count
+- The per-shot comparison only includes entries with a shot (an outcome of the choice), so it's descriptive
+- Domain shift: median goal distance 11.5 ft here vs 18–21 ft in the NHL; the model still ranks our shots well (AUC 0.80)
+- Blocked shots count 0 xG (MoneyPuck has none); the xG model is treated as fixed (fitted on 454k shots)
+
+::: {.notes}
+Backup for questions on the xG model and the volume-versus-quality claim.
 :::
 
 ## Backup: sensitivity benchmarks {.sm}
