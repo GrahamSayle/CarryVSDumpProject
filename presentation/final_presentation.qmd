@@ -177,38 +177,37 @@ A point shot and a tap-in each count as one shot attempt. xG weights each shot b
 ## Can we measure more? Possession context
 
 :::: {.columns}
-::: {.column width="38%"}
-Our main covariates describe the moment of the entry, not how the attack got there. We rebuilt each possession from the event log and added 7 covariates:
+::: {.column width="45%"}
+Our main covariates describe the moment of the entry. To capture **how the attack got there**, we rebuilt each possession from the event log and added 7 covariates:
 
-- **Possession length** and **passes:** completed passes between teammates before the entry
-- **How it started:** takeaway, puck recovery or faceoff
-- **Where it started** on the ice
-- **Defenders' shift time:** how long they had been on the ice
+- how long the possession lasted and how many passes came before the entry
+- how it started (takeaway, puck recovery or faceoff) and where
+- how long the defenders had been on the ice
 
-All measured before the decision; the dump-in event itself is never used.
+All measured before the decision.
 :::
-::: {.column width="62%"}
+::: {.column width="55%"}
 ::: {.sm}
-| All 1,748 entries | Carries | Dumps | SMD |
-|:--|:--|:--|:--|
-| Possession length | 7.4 s | 6.1 s | +0.20 |
-| Passes before the entry | 1.8 | 1.4 | +0.26 |
-| Started from a faceoff | 7% | 17% | −0.31 |
-| Started from takeaway / recovery | 10% / 70% | 8% / 66% | +0.05 / +0.10 |
-| Start location (ft from centre ice) | −46 | −38 | −0.17 |
-| Defenders' shift time | 26.7 s | 22.4 s | +0.31 |
+| Average over all 1,748 entries | Carries | Dumps |
+|:--|:--|:--|
+| Possession length | 7.4 s | 6.1 s |
+| Passes before the entry | 1.8 | 1.4 |
+| Started from a faceoff | 7% | 17% |
+| Started from a takeaway / recovery | 10% / 70% | 8% / 66% |
+| Start location (ft from centre ice) | −46 | −38 |
+| Defenders' shift time | 26.7 s | 22.4 s |
 
-: {tbl-colwidths="[44,18,18,20]"}
+: {tbl-colwidths="[56,22,22]"}
 :::
 
-**Carries come from longer possessions.** Carries and dumps differ on these almost as much as on lane (−0.33), the main covariate that differed most. So they could confound the comparison, which is why we adjust for them.
+**Related to the choice:** carries and dumps start from different possessions; predicting who carries improves (AUC 0.60 → 0.63)
 
-[SMD: standardized mean difference, carries minus dumps (difference in means ÷ pooled SD).]{.note}
+**Not related to the shots:** they add almost nothing to predicting shots after the entry, so they can't explain the gap away
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice, a proxy for fatigue. Everything is measured before the decision, and the dump-in event itself is part of the choice, so it's never used. That gives seven covariates. The table compares carries and dumps on each one. SMD is the standardized mean difference: the difference in means divided by the pooled standard deviation. Carries come from longer possessions with more passes, rarely straight off a faceoff, and against defenders about four seconds deeper into their shift. Those differences are almost as large as lane's, the main covariate where carries and dumps differed most. So these could confound the comparison, and the question is whether adjusting for them changes the gap.
+[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, but not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice. All of them are measured before the decision. The table is there if you want the numbers, but the message is simple. These covariates are related to the choice: carries and dumps come from different kinds of possessions, for example dumps come straight off a faceoff more often, and our model of who carries gets a bit better. But they're barely related to the shots that follow the entry. A confounder has to be related to both, so these can't explain the gap away, and the next slide shows exactly that.
 :::
 
 ## Results: the gap holds; more shots, not better ones {.sm}
