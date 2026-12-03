@@ -97,7 +97,7 @@ $$
 :::: {.columns}
 ::: {.column width="52%"}
 - **Key assumption:** $Y(0), Y(1) \perp D \mid X$: nothing hidden drives both the choice and the shots
-- **Overlap:** keep entries with $0.05 < e(X) < 0.95$, where $e(X) = P(D = 1 \mid X)$
+- **Overlap:** keep entries with $0.05 < e(X) < 0.95$, where $e(X) = P(D = 1 \mid X)$ from a logistic regression, cross-fitted by game
 - **Games kept apart:** folds are whole games; trees tuned on prediction loss, never on $\tau$
 - **95% CIs:** 1,000 resamples of whole games, refitting everything
 - **Placebo:** the same estimate on shots in the 20 s *before* the entry
@@ -108,7 +108,7 @@ $$
 ::::
 
 ::: {.notes}
-[Graham, about 1.25 minutes] For the adjusted estimates to mean the effect of carrying, we need one key assumption: once we account for the situation X, nothing hidden drives both the choice and the shots. We also need overlap. The histogram is the predicted probability of carrying from the situation alone: carries and dumps overlap almost everywhere. The only exception is 24 overtime carries, since nobody dumped in the overtimes we observe, so we trim them. Entries in a game aren't independent, so every fold is a whole game, and our intervals come from resampling whole games 1,000 times and refitting everything. Finally, a placebo: the same estimate on shots before the entry should be about zero if carries and dumps are compared fairly.
+[Graham, about 1.25 minutes] For the adjusted estimates to mean the effect of carrying, we need one key assumption: once we account for the situation X, nothing hidden drives both the choice and the shots. We also need overlap. The histogram is the predicted probability of carrying from the situation alone, from a logistic regression fitted on the other games: carries and dumps overlap almost everywhere. The only exception is 24 overtime carries, since nobody dumped in the overtimes we observe, so we trim them. Entries in a game aren't independent, so every fold is a whole game, and our intervals come from resampling whole games 1,000 times and refitting everything. Finally, a placebo: the same estimate on shots before the entry should be about zero if carries and dumps are compared fairly.
 :::
 
 ## Result: the gap survives adjustment
@@ -184,7 +184,7 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 | Carried − dumped | Shots | Shots + possession | xG | xG + possession |
 |:--|:--|:--|:--|:--|
 | Raw (trimmed) | 0.37 | 0.37 | 0.021 | 0.021 |
-| Interacted regression | 0.37 [0.30, 0.43] | 0.36 [0.29, 0.42] | 0.019 [0.011, 0.027] | 0.019 [0.011, 0.026] |
+| Interacted regression | 0.37 [0.31, 0.43] | 0.36 [0.29, 0.42] | 0.019 [0.011, 0.027] | 0.019 [0.011, 0.026] |
 | Double ML | 0.35 [0.28, 0.43] | 0.35 [0.27, 0.42] | 0.019 [0.011, 0.027] | 0.019 [0.010, 0.026] |
 | Carry model AUC | 0.60 | 0.63 | 0.60 | 0.63 |
 | Robustness value | 0.21 | 0.21 | 0.13 | 0.13 |
