@@ -174,32 +174,39 @@ A point shot and a tap-in each count as one shot attempt. xG weights each shot b
 [Alec, about 1 minute] Graham showed what it would take to erase the gap. We followed up in two ways. First: do the extra shots matter? Counting shot attempts treats a point shot like a tap-in, so we built an expected-goals model, the probability that each shot becomes a goal. We trained LightGBM, boosted trees, on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On a held-out NHL season its AUC is 0.77, close to MoneyPuck's own 0.78. Then we applied it to our league's shots, that's the map: darker means more dangerous, and the circles are goals, which sit where the model says they should. AUC 0.80, 70 goals against 79 expected, and the calibration interval covers one. Our new outcome is the summed xG of the entering team's shots in the 20 seconds after the entry.
 :::
 
-## Can we measure more? Possession context {.sm}
-
-![](figs/fig_possession.png){fig-alt="Timeline of a possession: it starts with a takeaway, recovery or faceoff at some location, passes follow, its length runs to the entry where the team carries or dumps; the defenders' shift time is measured at the entry; the 20-second outcome window comes after, and nothing after the decision is used" width="92%"}
+## Can we measure more? Possession context
 
 :::: {.columns}
-::: {.column width="60%"}
+::: {.column width="38%"}
+Our main covariates describe the moment of the entry, not how the attack got there. We rebuilt each possession from the event log and added 7 covariates:
+
+- **Possession length** and **passes** before the entry
+- **How it started:** takeaway, puck recovery or faceoff
+- **Where it started** on the ice
+- **Defenders' shift time:** how long they had been on the ice
+
+All measured before the decision; the dump-in event itself is never used.
+:::
+::: {.column width="62%"}
+::: {.sm}
 | All 1,748 entries | Carries | Dumps | SMD |
 |:--|:--|:--|:--|
 | Possession length | 7.4 s | 6.1 s | +0.20 |
 | Passes before the entry | 1.8 | 1.4 | +0.26 |
 | Started from a faceoff | 7% | 17% | −0.31 |
-| Started from a takeaway / recovery | 10% / 70% | 8% / 66% | +0.05 / +0.10 |
-| Start location (ft; own net at −89) | −46 | −38 | −0.17 |
+| Started from takeaway / recovery | 10% / 70% | 8% / 66% | +0.05 / +0.10 |
+| Start location (ft from centre ice) | −46 | −38 | −0.17 |
 | Defenders' shift time | 26.7 s | 22.4 s | +0.31 |
 
-: {tbl-colwidths="[46,18,18,18]"}
+: {tbl-colwidths="[44,18,18,20]"}
 :::
-::: {.column width="40%"}
-- Main covariates describe the moment of the entry, not how the attack got there
-- Carries come from longer, more patient possessions, against defenders further into their shift
-- Imbalances as large as lane (−0.33), our strongest main covariate: real candidates for confounding
+
+**Carries come from longer, more patient possessions.** Imbalances as large as lane (−0.33), our strongest main covariate: real candidates for confounding.
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, not how the attack got there. So we rebuilt each possession from the event log. Reading the timeline: a possession starts with a takeaway, a puck recovery or a faceoff, somewhere on the ice; then come the passes; its length runs up to the entry; and we record how long the defenders have been on the ice, a proxy for fatigue. Everything is measured before the decision, and the dump-in event itself is part of the choice, so it's never used. That gives seven covariates. The table shows they matter for the choice; SMD is the standardized mean difference, carries minus dumps: carries come from longer possessions with more passes, rarely straight off a faceoff, and against defenders about four seconds deeper into their shift. Those differences are as large as lane, our strongest main covariate. So they're real candidates for confounding, and the question is whether adjusting for them changes the gap.
+[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice, a proxy for fatigue. Everything is measured before the decision, and the dump-in event itself is part of the choice, so it's never used. That gives seven covariates. The table shows they matter for the choice; SMD is the standardized mean difference, carries minus dumps: carries come from longer possessions with more passes, rarely straight off a faceoff, and against defenders about four seconds deeper into their shift. Those differences are as large as lane, our strongest main covariate. So they're real candidates for confounding, and the question is whether adjusting for them changes the gap.
 :::
 
 ## Results: the gap holds; more shots, not better ones {.sm}

@@ -1,4 +1,4 @@
-"""Figures for the "what we added" slides: xG shot map and possession timeline.
+"""Figure for the xG slide: our league's shots coloured by the model's xG.
 
 Run from anywhere: python presentation/figs/make_figs_additions.py
 Reads out/xg_bdc_predictions.csv (from code/xg_train.py). Same style as make_figs.py.
@@ -8,7 +8,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Arc, Circle, FancyArrowPatch, Rectangle
+from matplotlib.patches import Arc, Circle, Rectangle
 import numpy as np
 import pandas as pd
 
@@ -65,47 +65,4 @@ fig.savefig(f"{HERE}/fig_xg_map.png")
 plt.close(fig)
 
 
-# ---------- B. possession timeline: where the 7 covariates come from ----------
-fig, ax = plt.subplots(figsize=(17.5, 4.6), dpi=DPI)
-ax.set_xlim(0, 100)
-ax.set_ylim(0, 30)
-ax.axis("off")
-Y = 17                                                        # time axis height
-
-# time axis, then the decision and the outcome window
-ax.annotate("", xy=(99, Y), xytext=(2, Y), arrowprops=dict(arrowstyle="-|>", color=INK, lw=2.2))
-ax.text(99, Y - 2.2, "time", ha="right", va="top", fontsize=16, color=GREY)
-ax.add_patch(Rectangle((66, Y - 1.4), 30, 2.8, color=LIGHT, lw=0))
-ax.text(81, Y + 2.6, "next 20 s: outcome $Y$", ha="center", fontsize=18, color=GREY)
-
-# possession start
-ax.plot(8, Y, "o", color=BLUE, ms=17)
-ax.text(8, Y + 2.8, "possession starts", ha="center", fontsize=18, color=INK, weight="bold")
-ax.text(8, Y - 3.2, "how: takeaway, recovery\nor faceoff\nwhere: start location", ha="center", va="top",
-        fontsize=16, color=BLUE)
-
-# passes
-for x in (24, 36, 48):
-    ax.plot(x, Y, "^", color=INK, ms=13)
-ax.text(36, Y - 3.2, "completed passes\nbefore the entry", ha="center", va="top", fontsize=16, color=BLUE)
-
-# possession length bracket
-ax.annotate("", xy=(8, Y + 7.8), xytext=(62, Y + 7.8),
-            arrowprops=dict(arrowstyle="<->", color=BLUE, lw=2))
-ax.text(35, Y + 8.8, "possession length", ha="center", fontsize=17, color=BLUE)
-
-# decision at the blue line
-ax.plot([62, 62], [3, Y + 1.8], color=INK, lw=1.6, ls=(0, (5, 4)))
-ax.plot(62, Y, "D", color=INK, ms=17)
-ax.text(62, Y + 2.8, "entry: carry or dump?", ha="center", fontsize=18, weight="bold")
-ax.text(63.2, 4.2, "only what happens left of this line is used;\nthe dump-in event itself is part of the choice",
-        ha="left", va="bottom", fontsize=15, color=GREY)
-
-# defenders' shift time
-ax.annotate("", xy=(62, 4.6), xytext=(28, 4.6), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=2))
-ax.text(27, 4.6, "defenders' shift time:\nseconds on the ice so far", ha="right", va="center", fontsize=16, color=BLUE)
-
-fig.tight_layout(pad=0.2)
-fig.savefig(f"{HERE}/fig_possession.png")
-plt.close(fig)
-print("wrote fig_xg_map.png, fig_possession.png")
+print("wrote fig_xg_map.png")
