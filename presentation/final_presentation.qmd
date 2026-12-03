@@ -165,13 +165,13 @@ A point shot and a tap-in each count as one shot attempt. xG weights each shot b
 
 1. **Train:** LightGBM on 454,147 NHL shots (MoneyPuck, 2021–25): distance, angle, shot type, rebound, manpower, score, time
 2. **Check:** held-out NHL season AUC 0.77 (MoneyPuck's own model: 0.78)
-3. **Apply to our league:** AUC 0.80; 70 goals vs 78.9 expected, obs/exp 0.89 [0.75, 1.05]
+3. **Check it works on our league:** ranks our shots well (AUC 0.80) and predicts about the right number of goals (78.9 expected, 70 scored; ratio 0.89 [0.75, 1.05])
 4. **New outcome:** $Y^{\text{xG}}$ = summed xG of the entering team's shots in the next 20 s
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1 minute] Graham showed what it would take to erase the gap. We followed up in two ways. First: do the extra shots matter? Counting shot attempts treats a point shot like a tap-in, so we built an expected-goals model, the probability that each shot becomes a goal. We trained LightGBM, boosted trees, on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On a held-out NHL season its AUC is 0.77, close to MoneyPuck's own 0.78. Then we applied it to our league's shots, that's the map: darker means more dangerous, and the circles are goals, which sit where the model says they should. AUC 0.80, 70 goals against 79 expected, and the calibration interval covers one. Our new outcome is the summed xG of the entering team's shots in the 20 seconds after the entry.
+[Alec, about 1 minute] Graham showed what it would take to erase the gap. We followed up in two ways. First: do the extra shots matter? Counting shot attempts treats a point shot like a tap-in, so we built an expected-goals model, the probability that each shot becomes a goal. We trained LightGBM, boosted trees, on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On a held-out NHL season its AUC is 0.77, close to MoneyPuck's own 0.78. Since it was trained on NHL shots, we checked it still works on our league, that's the map: darker means more dangerous, and the circles are goals, which sit where the model says they should. Two checks: it ranks our shots well, an AUC of 0.80, meaning a random goal gets a higher xG than a random non-goal 80% of the time; and it predicts about the right number of goals, 79 expected against 70 scored, a ratio whose interval includes one. Our new outcome is the summed xG of the entering team's shots in the 20 seconds after the entry.
 :::
 
 ## Can we measure more? Possession context
@@ -180,7 +180,7 @@ A point shot and a tap-in each count as one shot attempt. xG weights each shot b
 ::: {.column width="38%"}
 Our main covariates describe the moment of the entry, not how the attack got there. We rebuilt each possession from the event log and added 7 covariates:
 
-- **Possession length** and **passes** before the entry
+- **Possession length** and **passes:** completed passes between teammates before the entry
 - **How it started:** takeaway, puck recovery or faceoff
 - **Where it started** on the ice
 - **Defenders' shift time:** how long they had been on the ice
@@ -201,12 +201,14 @@ All measured before the decision; the dump-in event itself is never used.
 : {tbl-colwidths="[44,18,18,20]"}
 :::
 
-**Carries come from longer, more patient possessions.** Imbalances as large as lane (−0.33), our strongest main covariate: real candidates for confounding.
+**Carries come from longer possessions.** Carries and dumps differ on these almost as much as on lane (−0.33), the main covariate that differed most. So they could confound the comparison, which is why we adjust for them.
+
+[SMD: standardized mean difference, carries minus dumps (difference in means ÷ pooled SD).]{.note}
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice, a proxy for fatigue. Everything is measured before the decision, and the dump-in event itself is part of the choice, so it's never used. That gives seven covariates. The table shows they matter for the choice; SMD is the standardized mean difference, carries minus dumps: carries come from longer possessions with more passes, rarely straight off a faceoff, and against defenders about four seconds deeper into their shift. Those differences are as large as lane, our strongest main covariate. So they're real candidates for confounding, and the question is whether adjusting for them changes the gap.
+[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice, a proxy for fatigue. Everything is measured before the decision, and the dump-in event itself is part of the choice, so it's never used. That gives seven covariates. The table compares carries and dumps on each one. SMD is the standardized mean difference: the difference in means divided by the pooled standard deviation. Carries come from longer possessions with more passes, rarely straight off a faceoff, and against defenders about four seconds deeper into their shift. Those differences are almost as large as lane's, the main covariate where carries and dumps differed most. So these could confound the comparison, and the question is whether adjusting for them changes the gap.
 :::
 
 ## Results: the gap holds; more shots, not better ones {.sm}
