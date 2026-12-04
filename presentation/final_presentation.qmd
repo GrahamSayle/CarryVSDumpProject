@@ -178,7 +178,7 @@ A point shot and a tap-in each count as one shot attempt. xG weights each shot b
 
 :::: {.columns}
 ::: {.column width="45%"}
-Our main covariates describe the moment of the entry. To capture **how the attack got there**, we rebuilt each possession from the event log and added 7 covariates:
+Our main covariates describe the moment of the entry. To capture how the attack got there, we rebuilt each possession from the event log and added 7 covariates:
 
 - how long the possession lasted and how many passes came before the entry
 - how it started (takeaway, puck recovery or faceoff) and where
@@ -199,15 +199,11 @@ All measured before the decision.
 
 : {tbl-colwidths="[56,22,22]"}
 :::
-
-**Related to the choice:** carries and dumps start from different possessions; predicting who carries improves (AUC 0.60 → 0.63)
-
-**Not related to the shots:** they add almost nothing to predicting shots after the entry, so they can't explain the gap away
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, but not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice. All of them are measured before the decision. The table is there if you want the numbers, but the message is simple. These covariates are related to the choice: carries and dumps come from different kinds of possessions, for example dumps come straight off a faceoff more often, and our model of who carries gets a bit better. But they're barely related to the shots that follow the entry. A confounder has to be related to both, so these can't explain the gap away, and the next slide shows exactly that.
+[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, but not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice. All of them are measured before the decision. The table shows carries and dumps do come from different kinds of possessions: for example, dumps come straight off a faceoff more often, and carries face defenders who have been on the ice longer. So the question is whether adjusting for them changes the answer.
 :::
 
 ## Results: the gap holds; more shots, not better ones {.sm}
@@ -226,19 +222,23 @@ All measured before the decision.
 
 :::: {.columns}
 ::: {.column width="50%"}
-**Possession context:** predicts the choice a little better, moves nothing
+**Possession context: the gap is unchanged**
 
-**xG:** about 2 extra goals per 100 entries; less robust (0.13 vs 0.21)
+- Related to the choice: carries and dumps start from different possessions (carry model AUC 0.60 → 0.63)
+- Not related to the shots: they add almost nothing to predicting shots, so adjusting for them leaves the carry–dump difference where it was
 :::
 ::: {.column width="50%"}
-**More shots, not better shots** (carried ÷ dumped):
+**xG: carries win on volume, not quality**
 
-$$\underbrace{2.97}_{\text{xG}} = \underbrace{2.68}_{\text{unblocked shots}} \times \underbrace{1.11}_{\text{xG per shot}}$$
+$$\underbrace{2.97}_{\text{xG ratio}} = \underbrace{2.68}_{\text{more shots}} \times \underbrace{1.11}_{\text{xG per shot}}$$
+
+- About 90% of the xG advantage is more shots, not more dangerous ones
+- About 2 extra goals per 100 entries; less robust than shots (0.13 vs 0.21)
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.75 minutes] So does either addition change the answer? Here's everything in one table: columns are the two outcomes, each without and with the possession covariates; rows are the estimators. Reading across: the gap doesn't move. The possession covariates do predict the choice a little better, the AUC goes from 0.60 to 0.63, but they're unrelated to the shots that follow, so the estimate and the robustness value stay put. That's reassuring, but it doesn't measure the defence at the blue line, which is still the main gap in our data. For expected goals, carries bring about 0.019 more per entry under every estimator and covariate set, roughly two goals per hundred entries. It's less robust than shot attempts: a hidden factor of strength 0.13 would erase it, against 0.21. Where does it come from? The xG ratio, 2.97, is the ratio of unblocked shots, 2.68, times the ratio of xG per shot, 1.11, so about 90 percent, on the log scale, is volume. Carries win by producing more shots, not better ones. One caveat: the per-shot comparison has a wide interval and only includes entries that produced a shot, so it's no evidence of better shots rather than proof that they're equal.
+[Alec, about 1.75 minutes] So does either addition change the answer? Here's everything in one table: columns are the two outcomes, each without and with the possession covariates; rows are the estimators. Reading across, the gap doesn't move. Bottom left, why the possession covariates change nothing: they're related to the choice, carries and dumps come from different possessions and our model of who carries improves from an AUC of 0.60 to 0.63, but they're barely related to the shots after the entry. A confounder has to be related to both, so adjusting for them leaves the carry–dump difference where it was, and the robustness value stays at 0.21. That's reassuring, but it still doesn't measure the defence at the blue line. Bottom right, expected goals: carries bring about 0.019 more per entry under every estimator and covariate set, roughly two goals per hundred entries, though it's less robust than shot attempts, 0.13 against 0.21. And carries win on volume, not quality: the xG ratio, 2.97, is the ratio of unblocked shots, 2.68, times the ratio of xG per shot, 1.11, so about 90 percent of the advantage, on the log scale, is simply more shots. One caveat: the per-shot comparison has a wide interval and only includes entries that produced a shot, so it's no evidence of better shots rather than proof that they're equal.
 :::
 
 ## Conclusion
