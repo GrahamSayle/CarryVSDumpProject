@@ -154,29 +154,56 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 [Graham, about 1.75 minutes] Two threats remain, and we can size both. Left, a hidden confounder, like how the defence is set up or how skilled the carrier is. Using the omitted-variable-bias bounds of Chernozhukov and colleagues, the gap only reaches zero if a hidden factor has strength 0.21 with both shots and the carry choice, the cross. Lane, our strongest measured covariate, is down near zero. The honest caveat: everything we measured is weak, so this is only mild reassurance. Right, selection. Tulsky's hand tracking logged failed carries; event data doesn't. A carry stripped at the blue line never becomes an entry, which flatters carrying. If a failed carry gives no shots, the gap per attempt is s times mu one minus mu zero, so carrying stops paying off only when fewer than 43% of attempts succeed. Counting defensive takeaways just before the blue line, we estimate 86 to 97% succeed. Alec will show what we did next: measuring more of the situation, and checking whether the extra shots matter.
 :::
 
-## What we added: a new outcome and more covariates
+## Do the extra shots matter? An expected-goals (xG) model
 
 :::: {.columns}
-::: {.column width="50%"}
-### Do the extra shots matter? An xG model
-
-- Boosted trees trained on 454,147 NHL shots (MoneyPuck, 2021–25)
-- Distance, angle, shot type, rebound, manpower, score, time
-- NHL test AUC 0.77 (MoneyPuck's own: 0.78)
-- Our shots: AUC 0.80; 70 goals vs 78.9 expected
-- New outcome: $Y^{\text{xG}}$ = summed xG in the next 20 s
+::: {.column width="44%"}
+![](figs/fig_xg_map.png){fig-alt="Our league's 1,145 unblocked shots on a half rink, coloured by the model's goal probability: dark near the crease, pale from the point; goals circled, clustered in the dark area" width="100%"}
 :::
-::: {.column width="50%"}
-### Can we measure more? Possession context
+::: {.column width="56%"}
+A point shot and a tap-in each count as one shot attempt. xG weights each shot by its chance of going in.
 
-- Rebuilt each possession from the event log
-- 7 covariates: possession length, start location, how it started (takeaway, recovery, faceoff), passes before the entry, defenders' shift time
-- All measured before the decision; the dump event itself is never used
+1. **Train:** LightGBM on 454,147 NHL shots (MoneyPuck, 2021–25): distance, angle, shot type, rebound, manpower, score, time
+2. **Check:** held-out NHL season AUC 0.77 (MoneyPuck's own model: 0.78)
+3. **Check it works on our league:** ranks our shots well (AUC 0.80) and predicts about the right number of goals (78.9 expected, 70 scored; ratio 0.89 [0.75, 1.05])
+4. **New outcome:** $Y^{\text{xG}}$ = summed xG of the entering team's shots in the next 20 s
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.25 minutes] Graham showed what it would take to erase the gap. We followed up in two ways. On the right: can we measure more of what drives the choice? We rebuilt each possession from the event log and added seven covariates: how long the possession had lasted, where and how it started, how many passes came before the entry, and how long the defenders had been on the ice. Everything is measured before the decision, and the dump event itself is part of the choice, so no feature uses it. On the left: do the extra shots matter? Shot attempts treat a point shot like a tap-in, so we built an expected-goals model. Boosted trees trained on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On held-out NHL shots its AUC is 0.77, close to MoneyPuck's own 0.78, and on our shots it's 0.80, with 70 goals against 79 expected. Then the new outcome is the summed expected goals in the 20 seconds after the entry.
+[Alec, about 1 minute] Graham showed what it would take to erase the gap. We followed up in two ways. First: do the extra shots matter? Counting shot attempts treats a point shot like a tap-in, so we built an expected-goals model, the probability that each shot becomes a goal. We trained LightGBM, boosted trees, on about 450,000 NHL shots from MoneyPuck, using distance, angle, shot type, rebounds and game state. On a held-out NHL season its AUC is 0.77, close to MoneyPuck's own 0.78. Since it was trained on NHL shots, we checked it still works on our league, that's the map: darker means more dangerous, and the circles are goals, which sit where the model says they should. Two checks: it ranks our shots well, an AUC of 0.80, meaning a random goal gets a higher xG than a random non-goal 80% of the time; and it predicts about the right number of goals, 79 expected against 70 scored, a ratio whose interval includes one. Our new outcome is the summed xG of the entering team's shots in the 20 seconds after the entry.
+:::
+
+## Can we measure more? Possession context
+
+:::: {.columns}
+::: {.column width="45%"}
+Our main covariates describe the moment of the entry. To capture how the attack got there, we rebuilt each possession from the event log and added 7 covariates:
+
+- how long the possession lasted and how many passes came before the entry
+- how it started (takeaway, puck recovery or faceoff) and where
+- how long the defenders had been on the ice
+
+All measured before the decision.
+:::
+::: {.column width="55%"}
+::: {.sm}
+| Average over all 1,748 entries | Carries | Dumps |
+|:--|:--|:--|
+| Possession length | 7.4 s | 6.1 s |
+| Passes before the entry | 1.8 | 1.4 |
+| Started from a faceoff | 7% | 17% |
+| Started from a takeaway / recovery | 10% / 70% | 8% / 66% |
+| Start location (ft from centre ice) | −46 | −38 |
+| Defenders' shift time | 26.7 s | 22.4 s |
+
+: {tbl-colwidths="[56,22,22]"}
+:::
+:::
+::::
+
+::: {.notes}
+[Alec, about 1.25 minutes] Second: can we measure more of what drives the choice? Our main covariates describe the moment of the entry, but not how the attack got there. So we rebuilt each possession from the event log and added seven covariates: how long the possession had lasted and how many passes came before the entry; how it started, from a takeaway, a puck recovery or a faceoff, and where on the ice; and how long the defenders had been on the ice. All of them are measured before the decision. The table shows carries and dumps do come from different kinds of possessions: for example, dumps come straight off a faceoff more often, and carries face defenders who have been on the ice longer. So the question is whether adjusting for them changes the answer.
 :::
 
 ## Results: the gap holds; more shots, not better ones {.sm}
@@ -195,19 +222,23 @@ Break-even $s^* = \mu_0/\mu_1 = 43\%$; ours 86–97%
 
 :::: {.columns}
 ::: {.column width="50%"}
-**Possession context:** predicts the choice a little better, moves nothing
+**Possession context: the gap is unchanged**
 
-**xG:** about 2 extra goals per 100 entries; less robust (0.13 vs 0.21)
+- Related to the choice: carries and dumps start from different possessions (carry model AUC 0.60 → 0.63)
+- Not related to the shots: they add almost nothing to predicting shots, so adjusting for them leaves the carry–dump difference where it was
 :::
 ::: {.column width="50%"}
-**More shots, not better shots** (carried ÷ dumped):
+**xG: carries win on volume, not quality**
 
-$$\underbrace{2.97}_{\text{xG}} = \underbrace{2.68}_{\text{unblocked shots}} \times \underbrace{1.11}_{\text{xG per shot}}$$
+$$\underbrace{2.97}_{\text{xG ratio}} = \underbrace{2.68}_{\text{more shots}} \times \underbrace{1.11}_{\text{xG per shot}}$$
+
+- About 90% of the xG advantage is more shots, not more dangerous ones
+- About 2 extra goals per 100 entries; less robust than shots (0.13 vs 0.21)
 :::
 ::::
 
 ::: {.notes}
-[Alec, about 1.75 minutes] Here's everything in one table: columns are the two outcomes, each without and with the possession covariates; rows are the estimators. Reading across: the gap doesn't move. The possession covariates do predict the choice a little better, the AUC goes from 0.60 to 0.63, but they're unrelated to the shots that follow, so the estimate and the robustness value stay put. That's reassuring, but it doesn't measure the defence at the blue line, which is still the main gap in our data. For expected goals, carries bring about 0.019 more per entry under every estimator and covariate set, roughly two goals per hundred entries. It's less robust than shot attempts: a hidden factor of strength 0.13 would erase it, against 0.21. Where does it come from? The xG ratio, 2.97, is the ratio of unblocked shots, 2.68, times the ratio of xG per shot, 1.11, so about 90 percent, on the log scale, is volume. Carries win by producing more shots, not better ones. One caveat: the per-shot comparison has a wide interval and only includes entries that produced a shot, so it's no evidence of better shots rather than proof that they're equal.
+[Alec, about 1.75 minutes] So does either addition change the answer? Here's everything in one table: columns are the two outcomes, each without and with the possession covariates; rows are the estimators. Reading across, the gap doesn't move. Bottom left, why the possession covariates change nothing: they're related to the choice, carries and dumps come from different possessions and our model of who carries improves from an AUC of 0.60 to 0.63, but they're barely related to the shots after the entry. A confounder has to be related to both, so adjusting for them leaves the carry–dump difference where it was, and the robustness value stays at 0.21. That's reassuring, but it still doesn't measure the defence at the blue line. Bottom right, expected goals: carries bring about 0.019 more per entry under every estimator and covariate set, roughly two goals per hundred entries, though it's less robust than shot attempts, 0.13 against 0.21. And carries win on volume, not quality: the xG ratio, 2.97, is the ratio of unblocked shots, 2.68, times the ratio of xG per shot, 1.11, so about 90 percent of the advantage, on the log scale, is simply more shots. One caveat: the per-shot comparison has a wide interval and only includes entries that produced a shot, so it's no evidence of better shots rather than proof that they're equal.
 :::
 
 ## Conclusion
