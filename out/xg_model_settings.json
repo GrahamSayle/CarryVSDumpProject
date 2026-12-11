@@ -1,0 +1,7 @@
+{
+  "lgbm_params": {
+    "num_leaves": 31,
+    "min_child_samples": 100
+  },
+  "lgbm_trees": 241
+}

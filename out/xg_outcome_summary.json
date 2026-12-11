@@ -1,0 +1,137 @@
+{
+  "outcome": "summed LightGBM xG of the entering team's shots within 20 s (blocked shots = 0)",
+  "means_by_carry": {
+    "0": {
+      "y": 0.25125,
+      "y_xg": 0.011251534506276499,
+      "y_xg_logit": 0.01089967667240814,
+      "y_goals": 0.00625,
+      "n_unblocked": 0.18
+    },
+    "1": {
+      "y": 0.6139240506329114,
+      "y_xg": 0.033439031174820784,
+      "y_xg_logit": 0.032558935592142006,
+      "y_goals": 0.029535864978902954,
+      "n_unblocked": 0.4820675105485232
+    }
+  },
+  "dml": {
+    "theta": 0.019214970640395592,
+    "ci": [
+      0.010539545975491544,
+      0.026791634806783426
+    ],
+    "se_iid": 0.0030790718154923833,
+    "boot_sd": 0.004146279676785866,
+    "n_boot_ok": 1000,
+    "theta_linear_nuisances": 0.015750286297720538,
+    "theta_logit_xg": 0.019443878732267314,
+    "theta_goals": 0.023448269641613437,
+    "lgbm_carry": {
+      "n_estimators": 100,
+      "learning_rate": 0.03,
+      "num_leaves": 4,
+      "min_child_samples": 30,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8
+    },
+    "lgbm_xg": {
+      "n_estimators": 50,
+      "learning_rate": 0.03,
+      "num_leaves": 2,
+      "min_child_samples": 30,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8
+    },
+    "mu_carry_trimmed": 0.03202183477817508,
+    "mu_dump_adjusted": 0.012806864137779487
+  },
+  "placebos": {
+    "either_team": {
+      "lin_ate": -0.0025300532370378056,
+      "ci": [
+        -0.009396930864916386,
+        0.0030681870017844545
+      ]
+    },
+    "own_team": {
+      "lin_ate": -0.0022884655413327607,
+      "ci": [
+        -0.006209238424938402,
+        0.0011846228882787112
+      ]
+    }
+  },
+  "failed_carries": [
+    {
+      "definition": "narrow",
+      "n_failed": 30,
+      "success_rate": 0.9693251533742331,
+      "success_ci": [
+        0.9595001446254201,
+        0.9781900463244972
+      ],
+      "xg_for_after": 0.022357107407568088,
+      "xg_against_after": 0.029140680726262465,
+      "xg_against_per_attempt": 0.0008938859118485431,
+      "gap_dec_f0": 0.018232705769899424,
+      "gap_dec_f0_ci": [
+        0.00974317393835358,
+        0.0256531392968645
+      ],
+      "gap_dec_fobs": 0.01891850661062237,
+      "gap_dec_fobs_ci": [
+        0.010477757508113408,
+        0.026402419689696574
+      ],
+      "break_even_fobs": 0.0,
+      "break_even_fobs_ci": [
+        0.0,
+        0.391802420771484
+      ]
+    },
+    {
+      "definition": "broad",
+      "n_failed": 150,
+      "success_rate": 0.8633879781420765,
+      "success_ci": [
+        0.8467758732030659,
+        0.8814488017429194
+      ],
+      "xg_for_after": 0.0074823628323996295,
+      "xg_against_after": 0.010486218129272997,
+      "xg_against_per_attempt": 0.0014325434602831969,
+      "gap_dec_f0": 0.014840403047748724,
+      "gap_dec_f0_ci": [
+        0.006540765297502134,
+        0.021848474111422152
+      ],
+      "gap_dec_fobs": 0.015862583762557416,
+      "gap_dec_fobs_ci": [
+        0.007422585016487673,
+        0.022810616521942398
+      ],
+      "break_even_fobs": 0.2169770122660071,
+      "break_even_fobs_ci": [
+        0.0,
+        0.5362036655848079
+      ]
+    }
+  ],
+  "break_even_success_rate": {
+    "raw": 0.33647908180870917,
+    "adjusted_dml": 0.3999416094204627,
+    "adjusted_dml_ci": [
+      0.24405591565467838,
+      0.6342272083345732
+    ]
+  },
+  "sensitivity": {
+    "rv": 0.13342986857739184,
+    "rva": 0.09558296351192314,
+    "note": "rv: confounding strength (cf_y = cf_d) at which the bound on the ATE reaches 0, rho = 1. rva additionally accounts for sampling error with DoubleML's iid standard error."
+  }
+}
