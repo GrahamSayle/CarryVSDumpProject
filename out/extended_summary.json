@@ -1,0 +1,214 @@
+{
+  "results": [
+    {
+      "outcome": "y",
+      "spec": "main",
+      "n_entries": 1748,
+      "n_trimmed": 24,
+      "n_kept": 1724,
+      "propensity_auc": 0.5989978902953587,
+      "raw_trim": 0.36671536796536797,
+      "lin_ate": 0.3680543354128494,
+      "lin_ci": [
+        0.30175348480229025,
+        0.4265862139419192
+      ],
+      "dml_ate": 0.35165542347128,
+      "dml_ci": [
+        0.2788410638109983,
+        0.42741809008869464
+      ],
+      "dml_se_iid": 0.03411717523623624,
+      "mu_carry_trimmed": 0.6179653679653679,
+      "rv": 0.21128575668877875,
+      "rva": 0.17898445260264842,
+      "n_boot_ok": 1000,
+      "lgbm_carry": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "lgbm_outcome": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 2,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "seconds": 241
+    },
+    {
+      "outcome": "y",
+      "spec": "extended",
+      "n_entries": 1748,
+      "n_trimmed": 24,
+      "n_kept": 1724,
+      "propensity_auc": 0.6283768459915612,
+      "raw_trim": 0.36671536796536797,
+      "lin_ate": 0.3585296938033441,
+      "lin_ci": [
+        0.28814916306132665,
+        0.415088556811691
+      ],
+      "dml_ate": 0.3506407863432234,
+      "dml_ci": [
+        0.27276085618034834,
+        0.424145300113243
+      ],
+      "dml_se_iid": 0.034743124096840855,
+      "mu_carry_trimmed": 0.6179653679653679,
+      "rv": 0.20842557008637838,
+      "rva": 0.17603906827298296,
+      "n_boot_ok": 1000,
+      "lgbm_carry": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 8,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "lgbm_outcome": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 2,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "seconds": 310
+    },
+    {
+      "outcome": "y_xg",
+      "spec": "main",
+      "n_entries": 1748,
+      "n_trimmed": 24,
+      "n_kept": 1724,
+      "propensity_auc": 0.5989978902953587,
+      "raw_trim": 0.02077030027189858,
+      "lin_ate": 0.019389459076923205,
+      "lin_ci": [
+        0.011369251798993547,
+        0.02652646242149994
+      ],
+      "dml_ate": 0.019214970640395592,
+      "dml_ci": [
+        0.010539545975491544,
+        0.026791634806783426
+      ],
+      "dml_se_iid": 0.0030790718154923833,
+      "mu_carry_trimmed": 0.03202183477817508,
+      "rv": 0.13342986857739184,
+      "rva": 0.09558296351192314,
+      "n_boot_ok": 1000,
+      "lgbm_carry": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 4,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "lgbm_outcome": {
+        "n_estimators": 50,
+        "learning_rate": 0.03,
+        "num_leaves": 2,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "seconds": 214
+    },
+    {
+      "outcome": "y_xg",
+      "spec": "extended",
+      "n_entries": 1748,
+      "n_trimmed": 24,
+      "n_kept": 1724,
+      "propensity_auc": 0.6283768459915612,
+      "raw_trim": 0.02077030027189858,
+      "lin_ate": 0.018837662053099363,
+      "lin_ci": [
+        0.01108944764396373,
+        0.02595425026419002
+      ],
+      "dml_ate": 0.018894034530199225,
+      "dml_ci": [
+        0.010405315273785198,
+        0.02610683351551368
+      ],
+      "dml_se_iid": 0.003204179746354694,
+      "mu_carry_trimmed": 0.03202183477817508,
+      "rv": 0.13116696043583237,
+      "rva": 0.09223535751619195,
+      "n_boot_ok": 1000,
+      "lgbm_carry": {
+        "n_estimators": 100,
+        "learning_rate": 0.03,
+        "num_leaves": 8,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "lgbm_outcome": {
+        "n_estimators": 50,
+        "learning_rate": 0.03,
+        "num_leaves": 2,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8
+      },
+      "seconds": 281
+    }
+  ],
+  "covariate_means_by_carry": {
+    "0": {
+      "poss_time": 6.10125,
+      "poss_start_x": -38.36125,
+      "start_takeaway": 0.08125,
+      "start_recovery": 0.655,
+      "start_faceoff": 0.17,
+      "n_passes": 1.4025,
+      "def_shift_time": 22.448854166666663
+    },
+    "1": {
+      "poss_time": 7.3765822784810124,
+      "poss_start_x": -45.87341772151899,
+      "start_takeaway": 0.09599156118143459,
+      "start_recovery": 0.7014767932489452,
+      "start_faceoff": 0.06962025316455696,
+      "n_passes": 1.748945147679325,
+      "def_shift_time": 26.726705344585092
+    }
+  },
+  "covariate_smd": {
+    "poss_time": 0.19971270982346595,
+    "poss_start_x": -0.1679006746037574,
+    "start_takeaway": 0.05188863510500888,
+    "start_recovery": 0.09961296508536814,
+    "start_faceoff": -0.31286797321750476,
+    "n_passes": 0.2647472335098035,
+    "def_shift_time": 0.307191195785613
+  },
+  "extra_covariates": [
+    "poss_time",
+    "poss_start_x",
+    "start_takeaway",
+    "start_recovery",
+    "start_faceoff",
+    "n_passes",
+    "def_shift_time"
+  ]
+}
