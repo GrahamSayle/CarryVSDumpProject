@@ -1,69 +1,95 @@
 # Carry or dump? Replicating the zone-entry shot gap and testing how much survives adjustment
 
-STA2112H (Statistical Learning I), University of Toronto, Fall 2026 · Group 10
-Graham Sayle and Alec Neme
+STA2112H (Statistical Learning I), University of Toronto, Fall 2026 · Group 10 · Graham Sayle and Alec Neme
 
-## Question
+**Start here:** the final report is `report/final_report.pdf` (source `report/final_report.qmd`). This README says how to regenerate every table and figure in it.
 
-Tulsky et al. (2013) found that carried zone entries produce more than twice the shots of dump-ins. Yet heavy-forechecking, dump-and-chase teams have won the last three Stanley Cups. Is the shot gap caused by the choice to carry, or by the situations in which teams get to carry?
+## Question and answer
 
-**Terms.** A *zone entry* is the moment the attacking team gets the puck over the opponent's blue line. A *carry* skates the puck in with control. A *dump* shoots it into the corner and chases it.
+Tulsky et al. (2013) found that carried zone entries produce about twice the shots of dump-ins. Among recorded entries in 13 Big Data Cup games, how much of that gap remains when carries and dumps are compared in the same game situation, and how strong would unmeasured confounding or unrecorded failed carries have to be to explain it away?
 
-## Approach
+- Raw gap: 0.61 vs 0.25 shot attempts in the next 20 s, difference 0.36 [0.31, 0.41] (95% whole-game bootstrap).
+- Adjusted: interacted regression 0.37 [0.31, 0.43]; double ML (AIPW, LightGBM) 0.35 [0.28, 0.43]. Recorded situation barely predicts the choice (AUC 0.60).
+- Robustness value 0.21; break-even carry success rate 0.43 against 86–97% from event-data proxies.
+- Expected goals: about 0.019 more per entry, from more shots rather than better ones.
 
-1. **Replicate** the raw carry-vs-dump gap in shot attempts on public Big Data Cup data.
-2. **Adjust for game situation.** Compare carries and dumps made in the same situation: manpower, score, period and time, home/away, lane, time since faceoff, shift length, team.
-   - Logistic model of P(carry | situation), cross-fitted by game. Entries outside 0.05–0.95 are trimmed.
-   - Regression of shots on carry, situation and their interactions, giving the average effect (ATE).
-   - 95% intervals from 1,000 resamples of whole games, refitting every step.
-   - Checks: leave-one-game-out refits, and a placebo (shots in the 20 s *before* the entry).
-3. **Next:** a sensitivity analysis for unmeasured confounding (robustness value, Cinelli & Hazlett 2020) and double ML (AIPW, boosted trees) as a robustness check. Optional: xG outcome, shots against, and tracking covariates at the entry frame.
+## Setup
 
-## Midway results (Nov 20, 2026)
+Python 3.10+ and `pip install -r requirements.txt` (numpy, pandas, scikit-learn, matplotlib, lightgbm, doubleml). On macOS, LightGBM also needs OpenMP (`brew install libomp`). The report is rendered with Quarto (`quarto render report/final_report.qmd --to typst`; Quarto bundles Typst, so no LaTeX is needed).
 
-| Estimate | Carried − dumped, shot attempts per entry (next 20 s) | 95% game-bootstrap CI |
-|---|---|---|
-| Raw gap, all 1,748 entries | 0.36 | [0.31, 0.41] |
-| Raw gap, trimmed (1,724) | 0.37 | [0.31, 0.42] |
-| Adjusted for game situation (ATE) | 0.37 | [0.31, 0.43] |
-| Placebo: shots in 20 s before entry | −0.00 | [−0.09, 0.09] |
-
-- Raw means are 0.61 vs 0.25 shots per entry (2.4×). Carries lead in all 13 games.
-- The 24 trimmed entries are all overtime carries, so the adjusted estimate excludes overtime.
-- Game situation barely predicts who carries (AUC 0.60). Adjustment therefore had little to work with, and this is **not yet** evidence that the gap is causal. The main open issue is unmeasured confounding (how the defence is set, carrier skill) and selection (failed carries are never logged as entries).
+Tested versions. The saved outputs in `out/` were produced with Python 3.13.2, numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, LightGBM 4.7.0, DoubleML 0.11.4 and matplotlib 3.11.2 (macOS, Apple silicon); the report was rendered with Quarto 1.10.18. A rerun from a fresh clone with the newest packages on 2026-12-11 (pandas 3.1.2, scikit-learn 1.10.0, DoubleML 0.11.5) reproduced every shot-attempt output file byte for byte, apart from floating-point differences below 1e-13 in `out/subsets.csv`, and all 17 tests passed.
 
 ## Data
 
-| Source | Games | Used for |
+| Source | Where | In this repo? |
 |---|---|---|
-| Big Data Cup 2026 (Stathletes) | 10 | Events, shifts, tracking |
-| Big Data Cup 2025 (Stathletes) | 3 | Events, shifts, tracking |
-
-- Teams are anonymised. Event coordinates run x ∈ [−100, 100], y ∈ [−42.5, 42.5] (feet).
+| Big Data Cup 2025 (3 games) and 2026 (10 games), Stathletes: event and shift files | <https://github.com/bigdatacup> | Yes, `data/raw/*Events.csv`, `data/raw/*Shifts.csv` (non-commercial research use). Tracking files are not used. |
+| MoneyPuck.com NHL shot data, 2021–22 to 2025–26 (for the expected-goals model) | <https://moneypuck.com/data.htm> | No. Download the season files `shots_2021.zip` to `shots_2025.zip` into `data/raw/MoneyPuck/` (step 1 below); feature mapping in `docs/xg_covariates.md`. |
 
 ## How to run
 
-Python 3.10+ with numpy, pandas, scikit-learn and matplotlib (`pip install -r requirements.txt`). From the repo root:
+From the repo root:
 
 ```
-python code/tests.py                                                # 10 tests, ~10 s
-python code/build_entries.py data/raw data/processed/entries.csv    # 1,748 entries, a few seconds
-python code/analyze.py data/processed/entries.csv output 1000       # midway results + figures, ~1 min
+# 1. Expected-goals model (about 3 minutes). Download the five season files shots_2021.zip ...
+#    shots_2025.zip from https://moneypuck.com/data.htm into data/raw/MoneyPuck/, then:
+for Y in 2021 2022 2023 2024 2025; do
+  python code/xg_features.py moneypuck data/raw/MoneyPuck/shots_$Y.zip out/xg_mp_$Y.csv
+done
+python -c "import pandas as pd; pd.concat([pd.read_csv(f'out/xg_mp_{y}.csv') for y in range(2021, 2026)]).to_csv('out/xg_mp_2021_2025.csv', index=False)"
+python code/xg_features.py bdc data/raw out/xg_bdc_shots.csv
+python code/xg_train.py out/xg_mp_2021_2025.csv out/xg_bdc_shots.csv out
+
+# 2. Everything else (roughly 30–60 minutes on 2 cores). Without out/xg_bdc_predictions.csv the xG and
+#    possession-context analyses are skipped and the shot-attempt results are still produced.
+bash code/run_all.sh data/raw out
+
+# 3. Tests, figures and report
+python code/tests.py
+python presentation/figs/make_figs.py
+python presentation/figs/make_figs_additions.py
+python report/make_figs.py
+quarto render report/final_report.qmd --to typst
 ```
+
+Random seeds are fixed in every script. The saved outputs behind the report (`out/`) are git-ignored and are included in the submitted reproducibility package. The xG numbers in the report come from Alec's run of step 1; a rerun on another machine gave slightly different xG values (for example a double ML gap of 0.0187 instead of 0.019) because two LightGBM settings for the xG model are nearly tied in validation. The shot-attempt results reproduce exactly.
+
+## Where each result comes from
+
+| Report item | Script | Output file(s) |
+|---|---|---|
+| Table 1, sample summary | `code/build_entries.py`, `code/analyze.py` | `out/entries.csv`, `out/balance.csv` |
+| Table 3, main estimates and placebos | `code/analyze.py`, `code/analyze_final.py` | `out/results_table.csv`, `out/summary.json`, `out/summary_final.json` |
+| Figure 1, overlap | `presentation/figs/make_figs.py` | `presentation/figs/fig_overlap.png` |
+| Figure 2(a), sensitivity; Table 9, benchmarks | `code/analyze_final.py` (DoubleML `sensitivity_analysis`) | `out/sensitivity_grid.npz`, `out/sensitivity_benchmarks.csv`, `out/summary_final.json` |
+| Figure 2(b) and Table 4, failed carries | `code/failed_carries.py`, `code/analyze_final.py` | `out/failed_carries.csv`, `out/summary_final.json` |
+| Table 5, expected-goals outcome | `code/analyze_xg.py` | `out/xg_outcome_table.csv`, `out/xg_outcome_summary.json` |
+| Table 6, robustness: windows | `code/windows_table.py` (via `run_all.sh`) | `out/window_sensitivity.csv`, `out/window_10/`, `out/window_30/` |
+| Table 6, robustness: possession context | `code/analyze_extended.py` | `out/extended_table.csv`, `out/extended_summary.json` |
+| Table 6, robustness: leave one game out | `code/analyze.py` | `out/leave_one_game_out.csv` |
+| Table 6, robustness: fresh / tired legs | `code/subsets.py` | `out/subsets.csv` |
+| Table 7, balance | `code/analyze.py` | `out/balance.csv` |
+| Table 8 and Figure 3, xG model | `code/xg_train.py`, `presentation/figs/make_figs_additions.py` | `out/xg_metrics.csv`, `out/xg_model_settings.json`, `out/xg_bdc_predictions.csv` |
+| Per-game gaps, DML tuning | `code/analyze.py`, `code/analyze_final.py` | `out/per_game.csv`, `out/dml_lgbm_tuning.csv` |
+
+Figure 2 is drawn as two panels by `presentation/figs/make_figs.py` and joined by `report/make_figs.py`, which also copies the other figures into `report/figs/`.
+
+## Code
 
 | File | What it does |
 |---|---|
-| `code/build_entries.py` | Main pipeline, step 1: raw events + shifts -> one row per carried or dumped entry |
-| `code/analyze.py` | Main pipeline, step 2: raw gap, cross-fitted propensity and trimming, interacted regression (ATE), game bootstrap, leave-one-game-out, balance, placebo, figures |
-| `code/wrangle.py` | Event-level cleaner (coordinates rotated to the attacking direction) for later tracking / xG / zone-exit work, and an independent second entry builder |
-| `code/analyze_xg.py` | Same raw gap, interacted regression, double ML, placebos and sensitivity analysis with expected goals (xG) in the 20 s after the entry as the outcome, plus the xG version of the failed-carry break-even and decision-level gap; needs `entries.csv` and `failed_carries.csv` built with `xg_bdc_predictions.csv` (see `code/run_all.sh`) |
-| `code/analyze_extended.py` | Main vs extended covariate set (adds possession context: time from gaining the puck to the entry, where and how possession started, passes, defending team's shift time; all measured before the decision) for both shots and xG: trimming, regression, double ML, bootstrap, sensitivity benchmarks |
-| `code/windows_table.py` | Outcome-window sensitivity: after `run_all.sh` reruns the shot pipeline with 10 s and 30 s windows (into `out/window_10`, `out/window_30`), puts the raw gap, ratio, interacted regression, double ML, placebo, robustness value and failed-carry break-even for 10, 20 and 30 s in one table, `window_sensitivity.csv` |
-| `code/tests.py` | Known-answer tests on small hand-built inputs, plus a check that the two entry builders agree on every real entry |
-
-`analyze.py` writes `output/results_table.csv`, `summary.json`, `per_game.csv`, `leave_one_game_out.csv`, `balance.csv`, `fig_overlap.png` and `fig_estimates.png`. A fresh run reproduces the midway table above exactly.
-
-**Sensitivity placebo.** `y_pre_own` counts only the entering team's shots in the 20 s before the entry. Its adjusted estimate is −0.03 [−0.07, 0.01] (500 game resamples, reported in `summary.json`). So carries do not follow more shooting by the team that carries; if anything, they follow slightly less.
+| `code/build_entries.py` | Raw events + shifts → one row per carried or dumped entry: outcome, placebos, covariates (and xG outcome if predictions exist) |
+| `code/wrangle.py` | Independent second entry builder and event cleaner (coordinates rotated to the attacking direction); base for the xG features |
+| `code/tests.py` | Known-answer tests, plus a check that the two entry builders agree on every entry |
+| `code/analyze.py` | Raw gap, cross-fitted propensity and trimming, interacted (Lin) regression, game bootstrap, leave-one-game-out, balance, placebos |
+| `code/analyze_final.py` | Double ML (DoubleMLIRM, LightGBM, tuned once by grouped CV loss), sensitivity analysis and benchmarks, failed-carry break-even, bootstrap |
+| `code/failed_carries.py` | Failed-carry proxies: defending takeaways (narrow) or takeaways/recoveries after an attacking possession (broad) 10–25 ft before the attacking blue line |
+| `code/subsets.py` | Fresh-legs / tired-legs split at the median pre-entry shift time, with the `analyze.py` pipeline and game bootstrap |
+| `code/windows_table.py` | Collects the 10, 20 and 30 s window results into one table |
+| `code/xg_features.py`, `code/xg_train.py` | Shared xG features for MoneyPuck and Big Data Cup shots; logistic and LightGBM xG models, NHL test metrics, predictions for our shots |
+| `code/analyze_xg.py` | The full pipeline with expected goals as the outcome |
+| `code/analyze_extended.py` | Main vs extended (possession-context) covariates, for shots and xG |
+| `code/run_all.sh` | Runs everything after the xG model, in order |
 
 ## Wrangling decisions
 
@@ -77,11 +103,8 @@ python code/analyze.py data/processed/entries.csv output 1000       # midway res
   - In periods 1–3 the raw x, y are absolute rink coordinates and teams switch ends each period. In overtime the raw file already records each event in the acting team's own attacking direction. This matters only for covariates that use signed x or y; `wrangle.py` handles it.
   - 16 entries have no player logged.
   - 5 dumped entries in the 2026 Team G @ Team L game are logged near centre ice (|x| < 20) rather than at the blue line. Check this before using entry location beyond |y|.
-- **Balance note.** After inverse-probability weighting, the home/away imbalance gets larger (SMD −0.06 → 0.15; `output/balance.csv`). The interacted regression adjusts for home directly, but this is worth a line in the report.
+- **Balance note.** After inverse-probability weighting, the home/away imbalance gets larger (SMD −0.06 → 0.15; `out/balance.csv`). Home is adjusted for directly in the regression and double ML outcome models.
 
 ## References
 
-- Tulsky, E., Detweiler, G., Spencer, R., & Sznajder, C. (2013). *Using zone entry data to separate offensive, neutral, and defensive zone performance.* MIT Sloan Sports Analytics Conference.
-- Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. *Journal of the Royal Statistical Society: Series B*, 82(1), 39–67.
-- Chernozhukov, V., et al. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, 21(1), C1–C68.
-- Stathletes Big Data Cup: https://github.com/bigdatacup
+Full references are in `report/references.bib` and the report. Main sources: Tulsky, Detweiler, Spencer & Sznajder (2013), MIT Sloan Sports Analytics Conference; Lin (2013); Chernozhukov et al. (2018); Chernozhukov, Cinelli, Newey, Sharma & Syrgkanis (2022), arXiv:2112.13398; Bach et al. (2022), DoubleML; Stathletes Big Data Cup; MoneyPuck.com.

@@ -22,6 +22,7 @@ else
 fi
 python "$HERE/analyze.py"         "$OUT/entries.csv" "$OUT" 1000
 python "$HERE/analyze_final.py"   "$OUT/entries.csv" "$OUT/failed_carries.csv" "$OUT" 1000
+python "$HERE/subsets.py"         "$OUT/entries.csv" "$OUT" 1000   # fresh vs tired legs (~2 min)
 if [ -f "$XG" ]; then
   python "$HERE/analyze_xg.py"    "$OUT/entries.csv" "$OUT/failed_carries.csv" "$OUT" 1000
   python "$HERE/analyze_extended.py" "$OUT/entries.csv" "$OUT" 1000
